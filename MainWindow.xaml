@@ -1,0 +1,1323 @@
+<Window x:Class="ImgZip.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:ctrl="clr-namespace:ImgZip.Controls"
+        xmlns:local="clr-namespace:ImgZip"
+        Title="Hidden View" Height="640" Width="600" MinHeight="600" MinWidth="560"
+        WindowStartupLocation="CenterScreen"
+        Background="#070B0C"
+        Icon="Assets/app.ico"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        AllowDrop="True"
+        DragEnter="Window_DragEnter"
+        DragOver="Window_DragOver"
+        DragLeave="Window_DragLeave"
+        Drop="Window_Drop"
+        StateChanged="Window_StateChanged"
+        Loaded="Window_Loaded">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="46"
+                            ResizeBorderThickness="6"
+                            GlassFrameThickness="0"
+                            CornerRadius="0"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- ══ CyanX 调色板（设计风格指南 · 标准版）：浅青主色 + 薄荷青次级 + 赤红点缀 ══ -->
+        <!-- 文字 -->
+        <SolidColorBrush x:Key="TextPrimary" Color="#E8F2F1" />
+        <SolidColorBrush x:Key="TextSecondary" Color="#9DB0B0" />
+        <SolidColorBrush x:Key="TextMuted" Color="#5E7074" />
+        <SolidColorBrush x:Key="TextDisabled" Color="#3E4E50" />
+
+        <!-- 品牌：浅青（主色） -->
+        <SolidColorBrush x:Key="Cyan" Color="#8DE7D4" />
+        <SolidColorBrush x:Key="CyanHover" Color="#A6F2E4" />
+        <SolidColorBrush x:Key="CyanDeep" Color="#3FBF9E" />
+        <SolidColorBrush x:Key="TextOnCyan" Color="#06342B" />
+        <!-- 品牌：薄荷青（次级） -->
+        <SolidColorBrush x:Key="Mint" Color="#4FE3C1" />
+        <SolidColorBrush x:Key="MintDeep" Color="#22B394" />
+        <!-- 品牌：赤红 / 琥珀 -->
+        <SolidColorBrush x:Key="Crimson" Color="#FF4D5F" />
+        <SolidColorBrush x:Key="CrimsonHover" Color="#FF7A88" />
+        <SolidColorBrush x:Key="CrimsonDeep" Color="#E2323F" />
+        <SolidColorBrush x:Key="Amber" Color="#E8B45A" />
+        <SolidColorBrush x:Key="AmberDeep" Color="#C98F35" />
+
+        <!-- 承载层 -->
+        <SolidColorBrush x:Key="Stroke" Color="#1B2729" />
+        <SolidColorBrush x:Key="StrokeSoft" Color="#141D1F" />
+        <SolidColorBrush x:Key="StrokeHover" Color="#2E4A47" />
+        <SolidColorBrush x:Key="Surface" Color="#0C1214" />
+        <SolidColorBrush x:Key="SurfaceRaised" Color="#121B1D" />
+        <SolidColorBrush x:Key="Inset" Color="#080C0E" />
+
+        <!-- 淡底（选中底 / 悬停底，10%–12%） -->
+        <SolidColorBrush x:Key="CyanWash" Color="#1A8DE7D4" />
+        <SolidColorBrush x:Key="MintWash" Color="#1A4FE3C1" />
+        <SolidColorBrush x:Key="CrimsonWash" Color="#1FFF4D5F" />
+        <SolidColorBrush x:Key="AmberWash" Color="#1FE8B45A" />
+
+        <!-- ══ 渐变（默认 135°） ══ -->
+        <!-- 主按钮：浅青渐变 -->
+        <LinearGradientBrush x:Key="CyanGradient" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#A6F2E4" Offset="0" />
+            <GradientStop Color="#3FBF9E" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- 主按钮悬停用：整体提亮一档 -->
+        <LinearGradientBrush x:Key="CyanGradientHover" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#BEF7EA" Offset="0" />
+            <GradientStop Color="#54D6B2" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- 次级：薄荷青渐变 -->
+        <LinearGradientBrush x:Key="MintGradient" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#6FF0D2" Offset="0" />
+            <GradientStop Color="#22B394" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- 三段渐变：浅青 → 薄荷 → 青蓝（辅色中继） -->
+        <LinearGradientBrush x:Key="CyanToAzure" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#A6F2E4" Offset="0" />
+            <GradientStop Color="#4FE3C1" Offset="0.45" />
+            <GradientStop Color="#3AA7E8" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- 赤红渐变（加密语义） -->
+        <LinearGradientBrush x:Key="CrimsonGradient" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FF7A88" Offset="0" />
+            <GradientStop Color="#E2323F" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- 面板暗渐变：磨砂 / 玻璃打底 -->
+        <LinearGradientBrush x:Key="InkVeil" StartPoint="0,0" EndPoint="0.55,1">
+            <GradientStop Color="#F20C1A18" Offset="0" />
+            <GradientStop Color="#FF070B0C" Offset="1" />
+        </LinearGradientBrush>
+
+
+        <!-- 磨砂描边：上亮下暗 -->
+        <LinearGradientBrush x:Key="FrostBorder" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#1FFFFFFF" Offset="0" />
+            <GradientStop Color="#0A1B2729" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- 步骤连线：竖向渐隐 -->
+        <LinearGradientBrush x:Key="StepLine" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#001E2C2E" Offset="0" />
+            <GradientStop Color="#661E2C2E" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- ══ 压缩等级尾流：一条渐变热线，等级越高越红 ══ -->
+        <LinearGradientBrush x:Key="WakeHeat" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#8DE7D4" Offset="0" />
+            <GradientStop Color="#4FE3C1" Offset="0.26" />
+            <GradientStop Color="#3FBF9E" Offset="0.44" />
+            <GradientStop Color="#E8B45A" Offset="0.70" />
+            <GradientStop Color="#FF4D5F" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- 92% 不透明卡片底（让背景光晕透出来一点） -->
+        <SolidColorBrush x:Key="Surface92" Color="#EB0C1214" />
+
+        <!-- 尾流渐变宽度 = 轨道宽 - 拇指宽（拇指行程正好铺满渐变） -->
+        <local:WakeWidthConverter x:Key="WakeWidthConv" />
+
+        <!-- ══ 标题栏按钮 ══ -->
+        <Style x:Key="CaptionButton" TargetType="Button">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="46" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#8FA3A3" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#121B1D" />
+                                <Setter Property="Foreground" Value="#E8F2F1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CloseCaptionButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource CrimsonWash}" />
+                                <Setter Property="Foreground" Value="{StaticResource Crimson}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ 主按钮：浅青渐变 + hover 柔辉 ══ -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource TextOnCyan}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="12" Background="{StaticResource CyanGradient}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <!-- 悬停=更亮（更亮的渐变 + 辉光），不是压暗 -->
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource CyanGradientHover}" />
+                                <Setter TargetName="Bd" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#8DE7D4" BlurRadius="14" ShadowDepth="0" Opacity="0.30" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.8" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.32" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ 描边按钮 ══ -->
+        <Style x:Key="GhostButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#CFDEDC" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="9" Background="#0F1618"
+                                BorderBrush="#20302F" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#132022" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#2E4A47" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#0A1012" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.35" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ 文字链接 ══ -->
+        <Style x:Key="LinkButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Cyan}" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="6,3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#122422" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ 胶囊上的小叉（常态暗赤红，hover 亮赤红）══ -->
+        <Style x:Key="ChipClose" TargetType="Button">
+            <Setter Property="Width" Value="15" />
+            <Setter Property="Height" Value="15" />
+            <Setter Property="Margin" Value="5,0,0,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="#8A3F49" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="4" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2A1417" />
+                                <Setter Property="Foreground" Value="{StaticResource Crimson}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ 输入框 ══ -->
+        <Style x:Key="InputBox" TargetType="TextBox">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+            <Setter Property="CaretBrush" Value="{StaticResource Cyan}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource Cyan}" />
+            <Setter Property="Background" Value="{StaticResource Inset}" />
+            <Setter Property="BorderBrush" Value="{StaticResource StrokeSoft}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd" CornerRadius="8"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Focusable="False" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- 悬停在前、聚焦在后：聚焦态边框更亮，不被悬停覆盖 -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#2B3B3D" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Cyan}" />
+                                <Setter TargetName="Bd" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#4FE3C1" BlurRadius="9" ShadowDepth="0" Opacity="0.32" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PwdInput" TargetType="TextBox">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+            <Setter Property="CaretBrush" Value="{StaticResource Crimson}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource Crimson}" />
+            <Setter Property="Background" Value="{StaticResource Inset}" />
+            <Setter Property="BorderBrush" Value="{StaticResource StrokeSoft}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd" CornerRadius="8"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Focusable="False" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- 悬停在前、聚焦在后：聚焦态边框更亮，不被悬停覆盖 -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#6E2A33" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Crimson}" />
+                                <Setter TargetName="Bd" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#FF4D5F" BlurRadius="9" ShadowDepth="0" Opacity="0.30" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TabRadio" TargetType="RadioButton">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Border x:Name="Line" Height="2" Width="34" CornerRadius="1"
+                                    Background="{StaticResource Cyan}" VerticalAlignment="Bottom"
+                                    Margin="0,0,0,2" Opacity="0" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#C7D8D6" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Cyan}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Setter TargetName="Line" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.3" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ 格式三选一 ══ -->
+        <Style x:Key="FormatRadio" TargetType="RadioButton">
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Foreground" Value="#7A9092" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" CornerRadius="8" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#C7D8D6" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource CyanHover}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource CyanWash}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.3" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ 勾选框：加密语义用赤红 ══ -->
+        <Style x:Key="DarkCheck" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#C7D8D6" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Border x:Name="Box" Width="15" Height="15" CornerRadius="4"
+                                    Background="#120B0D" BorderBrush="#8A4250" BorderThickness="1"
+                                    VerticalAlignment="Center">
+                                <Path x:Name="Check" Data="M 3,7.5 L 6,10.5 L 12,4.2"
+                                      Stroke="#2A0508" StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Visibility="Collapsed" Margin="1" />
+                            </Border>
+                            <ContentPresenter Margin="7,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <!-- 选中：亮赤红渐变（声明在最前，背景不会被后面的悬停覆盖） -->
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource CrimsonGradient}" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Crimson}" />
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <!-- 未选中 + 悬停：淡赤红洗（用 MultiTrigger 限定 IsChecked=False，
+                                  否则会覆盖选中态的亮渐变，造成“放上去变暗、移开变亮”） -->
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True" />
+                                    <Condition Property="IsChecked" Value="False" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource CrimsonWash}" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource CrimsonHover}" />
+                            </MultiTrigger>
+                            <!-- 悬停（含选中态）：边框亮一档，但不碰背景 -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource CrimsonHover}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ 压缩等级滑块：拉过的后面留一道渐变热线，等级越高越红 ══ -->
+        <Style x:Key="LevelSlider" TargetType="Slider">
+            <Setter Property="Height" Value="20" />
+            <Setter Property="IsMoveToPointEnabled" Value="True" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid x:Name="Root" VerticalAlignment="Center" Height="20">
+                            <!-- 底轨 -->
+                            <Border Height="4" CornerRadius="2" Background="#131C1E" VerticalAlignment="Center" />
+                            <!-- 刻度 0–9 -->
+                            <UniformGrid Rows="1" Columns="10" Height="7" VerticalAlignment="Center">
+                                <Border Width="1" Height="5" Background="#243434" HorizontalAlignment="Center" />
+                                <Border Width="1" Height="5" Background="#243434" HorizontalAlignment="Center" />
+                                <Border Width="1" Height="5" Background="#243434" HorizontalAlignment="Center" />
+                                <Border Width="1" Height="5" Background="#243434" HorizontalAlignment="Center" />
+                                <Border Width="1" Height="5" Background="#243434" HorizontalAlignment="Center" />
+                                <Border Width="1" Height="5" Background="#243434" HorizontalAlignment="Center" />
+                                <Border Width="1" Height="5" Background="#243434" HorizontalAlignment="Center" />
+                                <Border Width="1" Height="5" Background="#243434" HorizontalAlignment="Center" />
+                                <Border Width="1" Height="5" Background="#243434" HorizontalAlignment="Center" />
+                                <Border Width="1" Height="5" Background="#243434" HorizontalAlignment="Center" />
+                            </UniformGrid>
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <!-- 尾流：全宽渐变热线，被已选宽度裁出 → 拉多少露多少 -->
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False"
+                                                  ClipToBounds="True">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Grid>
+                                                    <!-- 尾波:固定全宽热线,由已选宽度裁出 → 拉多少露多少,等级越高越红 -->
+                                                    <Border Height="4" VerticalAlignment="Center"
+                                                            CornerRadius="2" HorizontalAlignment="Left"
+                                                            Width="{Binding ActualWidth,
+                                                                    RelativeSource={RelativeSource AncestorType=Slider},
+                                                                    Converter={StaticResource WakeWidthConv}}"
+                                                            Background="{StaticResource WakeHeat}"
+                                                            SnapsToDevicePixels="True" />
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="ThumbDot" Width="13" Height="13" CornerRadius="6.5"
+                                                        Background="{StaticResource Cyan}"
+                                                        BorderBrush="#0A3F35" BorderThickness="1">
+                                                    <Border.Effect>
+                                                        <DropShadowEffect x:Name="ThumbGlow" Color="#8DE7D4"
+                                                                          BlurRadius="10" ShadowDepth="0" Opacity="0.45" />
+                                                    </Border.Effect>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Opacity="0" Focusable="False" />
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ 磨砂面板：92% 半透明 + 亮暗双层描边不再加高光层：任何横向亮带横过面板都会变成假凸起══ -->
+        <Style x:Key="FrostPanel" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Surface92}" />
+            <Setter Property="BorderBrush" Value="{StaticResource FrostBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+        </Style>
+
+        <!-- ══ 文件胶囊容器 ══ -->
+        <Style x:Key="ChipItemStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ 滚动条 ══ -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="6" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid x:Name="Root" Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#243433" CornerRadius="3" Margin="1,2" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False" />
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Vertical">
+                    <Setter Property="Width" Value="0" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ══ 步骤编号圆点 ══ -->
+        <Style x:Key="StepDot" TargetType="Border">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="#25383A" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+
+        <Style x:Key="StepNum" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#5E7074" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="StepTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#D8E6E4" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="StepHint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Foreground" Value="#4E6062" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="RootBorder" SnapsToDevicePixels="True">
+        <Border.Background>
+            <RadialGradientBrush Center="0.85,-0.1" GradientOrigin="0.85,-0.1" RadiusX="1.1" RadiusY="0.9">
+                <GradientStop Color="#0C1A18" Offset="0" />
+                <GradientStop Color="#070C0D" Offset="0.6" />
+                <GradientStop Color="#070B0C" Offset="1" />
+            </RadialGradientBrush>
+        </Border.Background>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="46" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="30" />
+            </Grid.RowDefinitions>
+
+            <!-- ═══════ 标题栏 ═══════ -->
+            <Grid Grid.Row="0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <TextBlock Text="Hidden View" FontSize="13.5" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                    <Border Width="1" Height="12" Background="#223032" Margin="10,0" VerticalAlignment="Center" />
+                    <TextBlock Text="图片 / 视频伪装压缩包" FontSize="11" Foreground="{StaticResource TextMuted}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="BtnMin" Style="{StaticResource CaptionButton}" Click="BtnMin_Click"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="最小化">
+                        <TextBlock Text="&#xE921;" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
+                    <Button x:Name="BtnMax" Style="{StaticResource CaptionButton}" Click="BtnMax_Click"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="最大化">
+                        <TextBlock x:Name="MaxIcon" Text="&#xE922;" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
+                    <Button x:Name="BtnClose" Style="{StaticResource CloseCaptionButton}" Click="BtnClose_Click"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="关闭">
+                        <TextBlock Text="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
+                </StackPanel>
+                <!-- 标题栏底部发丝线 -->
+                <Border Height="1" VerticalAlignment="Bottom">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#001B2729" Offset="0" />
+                            <GradientStop Color="#592E4A47" Offset="0.5" />
+                            <GradientStop Color="#001B2729" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+            </Grid>
+
+            <!-- ═══════ 主体 ═══════ -->
+            <Grid Grid.Row="1" Margin="16,0,16,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 页签 -->
+                <Grid Grid.Row="0" Margin="0,2,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <RadioButton x:Name="TabMake" Grid.Column="0" Content="制作" GroupName="ModeTabs"
+                                 Style="{StaticResource TabRadio}" IsChecked="True" Checked="TabMake_Checked" />
+                    <RadioButton x:Name="TabUnpack" Grid.Column="1" Content="解包" GroupName="ModeTabs"
+                                 Style="{StaticResource TabRadio}" Checked="TabUnpack_Checked" />
+                    <Border Grid.ColumnSpan="2" Height="1" Background="#141D1F" VerticalAlignment="Bottom" />
+                </Grid>
+
+                <Grid Grid.Row="1" Margin="0,12,0,0">
+
+                    <!-- ══════ 制作 ══════ -->
+                    <Grid x:Name="MakePanel">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,4,0">
+
+                                <!-- ── 01 封面 ── -->
+                                <Grid x:Name="StepCoverBlock" Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Grid Grid.Column="0">
+                                        <Border x:Name="StepCoverDot" Style="{StaticResource StepDot}">
+                                            <TextBlock x:Name="StepCoverNum" Text="1" Style="{StaticResource StepNum}" />
+                                        </Border>
+                                        <Border x:Name="MakeCoverLine" Width="1" Background="{StaticResource StepLine}" Margin="0,24,0,-16"
+                                                HorizontalAlignment="Center" />
+                                    </Grid>
+
+                                    <StackPanel Grid.Column="1">
+                                        <Grid>
+                                            <TextBlock Text="封面" Style="{StaticResource StepTitle}" />
+                                            <TextBlock Text="当作外表的图片 / 视频" Style="{StaticResource StepHint}"
+                                                       HorizontalAlignment="Right" />
+                                        </Grid>
+
+                                        <Grid Margin="0,8,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Width="42" Height="42" CornerRadius="9" Background="#0E1719"
+                                                    BorderBrush="#1B2A2C" BorderThickness="1" ClipToBounds="True">
+                                                <Grid>
+                                                    <TextBlock Text="&#xE91B;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                                                               Foreground="#3E5456" HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center" />
+                                                    <Image x:Name="CoverThumb" Stretch="UniformToFill" />
+                                                </Grid>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,8,0">
+                                                <TextBlock x:Name="CoverName" Text="未选择封面" FontSize="12"
+                                                           Foreground="{StaticResource TextPrimary}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock x:Name="CoverMeta" Text="PNG / JPG / MP4"
+                                                           FontSize="10" Foreground="{StaticResource TextMuted}" Margin="0,3,0,0" />
+                                            </StackPanel>
+
+                                            <Button Grid.Column="2" x:Name="BtnSelectCover" Content="选择"
+                                                    Style="{StaticResource GhostButton}" Width="52" Height="30"
+                                                    VerticalAlignment="Center" Click="BtnSelectCover_Click" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- ── 02 内容 ── -->
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Grid Grid.Column="0">
+                                        <Border x:Name="StepFilesDot" Style="{StaticResource StepDot}">
+                                            <TextBlock x:Name="StepFilesNum" Text="2" Style="{StaticResource StepNum}" />
+                                        </Border>
+                                        <Border x:Name="MakeFilesLine" Width="1" Background="{StaticResource StepLine}" Margin="0,24,0,-16"
+                                                HorizontalAlignment="Center" />
+                                    </Grid>
+
+                                    <StackPanel Grid.Column="1">
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="内容" Style="{StaticResource StepTitle}" />
+                                                <TextBlock x:Name="FilesCountText" Text="· 0" FontSize="10.5"
+                                                           Foreground="#4E6062" Margin="5,0,0,0" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <!-- 两个按钮必须包进同一个横向 StackPanel：
+                                                 放在同一 Grid 单元格各自右对齐会直接叠在一起 -->
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Button x:Name="BtnAddFiles" Content="+ 添加文件"
+                                                        Style="{StaticResource LinkButton}" Click="BtnAddFiles_Click" />
+                                                <Button x:Name="BtnAddFolder" Content="+ 添加文件夹" Margin="10,0,0,0"
+                                                        Style="{StaticResource LinkButton}" Click="BtnAddFolder_Click" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid Margin="0,6,0,0" MinHeight="58">
+                                            <Border x:Name="FilesEmptyBox" CornerRadius="10" Background="#0A0F11"
+                                                    BorderBrush="#182325" BorderThickness="1" MinHeight="58">
+                                                <TextBlock x:Name="FilesEmpty" Text="拖入文件，或点击右上角添加"
+                                                           FontSize="10.5" Foreground="#46585A"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+
+                                            <ListBox x:Name="FilesList" Background="Transparent" BorderThickness="0"
+                                                     ItemContainerStyle="{StaticResource ChipItemStyle}"
+                                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                     MaxHeight="104" Padding="0" Margin="0">
+                                                <ListBox.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ListBox.ItemsPanel>
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Background="#0E1618" BorderBrush="#1E2C2E" BorderThickness="1"
+                                                                CornerRadius="8" Padding="8,5" Margin="0,0,6,6">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets"
+                                                                           FontSize="10" Foreground="#54D6B2" Margin="0,0,5,0"
+                                                                           VerticalAlignment="Center">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding Glyph}" Value="">
+                                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                                <TextBlock Text="{Binding Name}" FontSize="11"
+                                                                           Foreground="#D8E6E4" MaxWidth="170"
+                                                                           TextTrimming="CharacterEllipsis"
+                                                                           VerticalAlignment="Center" />
+                                                                <TextBlock Text="{Binding SizeText}" FontSize="9.5"
+                                                                           Foreground="#4E6062" Margin="6,0,0,0"
+                                                                           VerticalAlignment="Center" />
+                                                                <Button Tag="{Binding FullPath}" Style="{StaticResource ChipClose}"
+                                                                        Click="RemoveFile_Click" ToolTip="移除">
+                                                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets"
+                                                                               FontSize="8"
+                                                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                                </Button>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- ── 03 压缩 ── -->
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Grid Grid.Column="0">
+                                        <Border x:Name="StepPackDot" Style="{StaticResource StepDot}">
+                                            <TextBlock x:Name="StepPackNum" Text="3" Style="{StaticResource StepNum}" />
+                                        </Border>
+                                        <Border x:Name="MakePackLine" Width="1" Background="{StaticResource StepLine}" Margin="0,24,0,-14"
+                                                HorizontalAlignment="Center" />
+                                    </Grid>
+
+                                    <StackPanel Grid.Column="1">
+                                        <Grid>
+                                            <TextBlock Text="压缩" Style="{StaticResource StepTitle}" />
+                                            <TextBlock Text="格式 · 等级 · 密码" Style="{StaticResource StepHint}"
+                                                       HorizontalAlignment="Right" />
+                                        </Grid>
+
+                                        <!-- 格式 -->
+                                        <Border Background="#0D1416" BorderBrush="#1E2A2C" BorderThickness="1"
+                                                CornerRadius="10" Padding="3" Margin="0,8,0,0" SnapsToDevicePixels="True">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <RadioButton x:Name="FmtZip" Grid.Column="0" Content="ZIP" GroupName="FmtTabs"
+                                                             Style="{StaticResource FormatRadio}" IsChecked="True" Checked="Fmt_Checked" />
+                                                <RadioButton x:Name="Fmt7z" Grid.Column="1" Content="7Z" GroupName="FmtTabs"
+                                                             Style="{StaticResource FormatRadio}" Checked="Fmt_Checked" />
+                                                <RadioButton x:Name="FmtRar" Grid.Column="2" Content="RAR" GroupName="FmtTabs"
+                                                             Style="{StaticResource FormatRadio}" Checked="Fmt_Checked" />
+                                            </Grid>
+                                        </Border>
+
+                                        <!-- 等级 -->
+                                        <Grid Margin="0,8,0,0">
+                                            <TextBlock Text="等级" FontSize="11" Foreground="{StaticResource TextSecondary}"
+                                                       VerticalAlignment="Center" />
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                                        VerticalAlignment="Center">
+                                                <Slider x:Name="LevelSlider" Width="196" Minimum="0" Maximum="9"
+                                                        Value="0" IsSnapToTickEnabled="True" TickFrequency="1"
+                                                        SmallChange="1" LargeChange="1"
+                                                        Style="{StaticResource LevelSlider}"
+                                                        ValueChanged="Level_Changed" />
+                                                <Border x:Name="LevelBadge" Background="#102622" BorderBrush="#2E6B5F"
+                                                        BorderThickness="1" CornerRadius="6" Padding="7,2"
+                                                        Margin="10,0,0,0" MinWidth="62">
+                                                    <TextBlock x:Name="LevelText" Text="0 · 仅打包" FontSize="10"
+                                                               Foreground="{StaticResource Mint}"
+                                                               HorizontalAlignment="Center" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <!-- 密码 -->
+                                        <Grid Margin="0,8,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox x:Name="PwdToggle" Content="解压密码" Style="{StaticResource DarkCheck}"
+                                                      VerticalAlignment="Center" Checked="PwdToggle_Changed"
+                                                      Unchecked="PwdToggle_Changed" />
+                                            <!-- 位置永久预留：平时透明空着，勾选后原地淡入，布局零位移 -->
+                                            <TextBox x:Name="PwdBox" Grid.Column="1" Width="240" HorizontalAlignment="Left"
+                                                         Style="{StaticResource PwdInput}"
+                                                         Margin="10,0,0,0" Opacity="0" IsHitTestVisible="False"
+                                                         IsEnabled="False"
+                                                         />
+                                        </Grid>
+
+                                        <TextBlock x:Name="ToolHint" FontSize="9.5" Foreground="#46585A"
+                                                   TextWrapping="Wrap" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- ── 04 输出 ── -->
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Grid Grid.Column="0">
+                                        <Border x:Name="StepOutDot" Style="{StaticResource StepDot}">
+                                            <TextBlock x:Name="StepOutNum" Text="4" Style="{StaticResource StepNum}" />
+                                        </Border>
+                                    </Grid>
+
+                                    <StackPanel Grid.Column="1">
+                                        <Grid>
+                                            <TextBlock Text="输出" Style="{StaticResource StepTitle}" />
+                                            <TextBlock Text="留空则生成到程序目录" Style="{StaticResource StepHint}"
+                                                       HorizontalAlignment="Right" />
+                                        </Grid>
+                                        <Grid Margin="0,8,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="7" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="OutPathBox" Style="{StaticResource InputBox}" />
+                                            <Button Grid.Column="2" x:Name="BtnBrowseOut" Content="浏览"
+                                                    Style="{StaticResource GhostButton}" Width="48" Height="32"
+                                                    Click="BtnBrowseOut_Click" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- ══ 底部控制台：图表 + 生成 ══ -->
+                        <Border Grid.Row="1" Style="{StaticResource FrostPanel}" CornerRadius="14" Padding="10,8" Margin="0,8,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <ctrl:DonutChart x:Name="Donut" Width="76" Height="76" VerticalAlignment="Center" />
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,8,0">
+                                    <TextBlock x:Name="ChartHeadline" Text="打包内容构成" FontSize="10.5"
+                                               FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}"
+                                               Margin="0,0,0,3" />
+                                    <ItemsControl x:Name="LegendList">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" Margin="0,1,10,0">
+                                                    <Ellipse Width="6" Height="6" Fill="{Binding Fill}" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding Label}" FontSize="10"
+                                                               Foreground="{StaticResource TextSecondary}"
+                                                               Margin="5,0,4,0" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding ValueText}" FontSize="10"
+                                                               FontWeight="SemiBold" Foreground="{Binding ValueBrush, TargetNullValue={StaticResource TextPrimary}}"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock x:Name="ChartNote" FontSize="9.5" Foreground="#46585A"
+                                               Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <Button x:Name="BtnGenerate" Grid.Column="2" Style="{StaticResource PrimaryButton}"
+                                        Width="176" Height="46" VerticalAlignment="Center" Click="BtnGenerate_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                                   VerticalAlignment="Center" Margin="0,1,7,0" />
+                                        <TextBlock x:Name="GenLabel" Text="生成图片压缩包" VerticalAlignment="Center" FontSize="12.5" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- ══════ 解包 ══════ -->
+                    <Grid x:Name="UnpackPanel" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,4,0">
+
+                                <!-- 01 压缩包 -->
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Grid Grid.Column="0">
+                                        <Border x:Name="StepPkgDot" Style="{StaticResource StepDot}">
+                                            <TextBlock Text="1" Style="{StaticResource StepNum}" />
+                                        </Border>
+                                        <Border x:Name="UnpackPkgLine" Width="1" Background="{StaticResource StepLine}" Margin="0,24,0,-16"
+                                                HorizontalAlignment="Center" />
+                                    </Grid>
+
+                                    <StackPanel Grid.Column="1">
+                                        <Grid>
+                                            <TextBlock Text="压缩包" Style="{StaticResource StepTitle}" />
+                                            <Button x:Name="BtnOpenPackage" Content="打开…" HorizontalAlignment="Right"
+                                                    Style="{StaticResource LinkButton}" Click="BtnOpenPackage_Click" />
+                                        </Grid>
+
+                                        <Grid Margin="0,8,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Width="48" Height="48" CornerRadius="9" Background="#0E1719"
+                                                    BorderBrush="#1B2A2C" BorderThickness="1" ClipToBounds="True">
+                                                <Grid>
+                                                    <TextBlock Text="&#xE7C3;" FontFamily="Segoe MDL2 Assets" FontSize="17"
+                                                               Foreground="#3E5456" HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center" />
+                                                    <Image x:Name="PkgThumb" Stretch="UniformToFill" />
+                                                </Grid>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                                <TextBlock x:Name="PkgName" Text="未打开" FontSize="12" FontWeight="SemiBold"
+                                                           Foreground="{StaticResource TextPrimary}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock x:Name="PkgMeta" Text=".imgzip / .zip / .7z / .rar"
+                                                           FontSize="10" Foreground="{StaticResource TextMuted}"
+                                                           Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock x:Name="PkgReport" FontSize="9.5" Foreground="{StaticResource Mint}"
+                                                   Margin="0,7,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- 02 密码 -->
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Grid Grid.Column="0">
+                                        <Border x:Name="StepPwdDot" Style="{StaticResource StepDot}">
+                                            <TextBlock Text="2" Style="{StaticResource StepNum}" />
+                                        </Border>
+                                        <Border x:Name="UnpackPwdLine" Width="1" Background="{StaticResource StepLine}" Margin="0,24,0,-16"
+                                                HorizontalAlignment="Center" />
+                                    </Grid>
+
+                                    <StackPanel Grid.Column="1">
+                                        <Grid>
+                                            <TextBlock Text="解压密码" Style="{StaticResource StepTitle}" />
+                                            <TextBlock Text="没有密码就留空" Style="{StaticResource StepHint}"
+                                                       HorizontalAlignment="Right" />
+                                        </Grid>
+                                        <TextBox x:Name="UnpackPwdBox" Style="{StaticResource PwdInput}"
+                                                     Margin="0,8,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- 03 解压到 -->
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Grid Grid.Column="0">
+                                        <Border x:Name="StepDirDot" Style="{StaticResource StepDot}">
+                                            <TextBlock Text="3" Style="{StaticResource StepNum}" />
+                                        </Border>
+                                    </Grid>
+
+                                    <StackPanel Grid.Column="1">
+                                        <Grid>
+                                            <TextBlock Text="解压到" Style="{StaticResource StepTitle}" />
+                                            <TextBlock Text="留空则解压到包旁边的同名文件夹" Style="{StaticResource StepHint}"
+                                                       HorizontalAlignment="Right" />
+                                        </Grid>
+                                        <Grid Margin="0,8,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="7" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="ExtractDirBox" Style="{StaticResource InputBox}" />
+                                            <Button Grid.Column="2" x:Name="BtnBrowseExtract" Content="浏览"
+                                                    Style="{StaticResource GhostButton}" Width="48" Height="32"
+                                                    Click="BtnBrowseExtract_Click" />
+                                        </Grid>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                            <Button x:Name="BtnExportArchive" Content="导出标准压缩包"
+                                                    Style="{StaticResource LinkButton}" Click="BtnExportArchive_Click" />
+                                            <Border Width="1" Height="11" Background="#223032" Margin="6,0" />
+                                            <Button x:Name="BtnExtractCover" Content="提取封面"
+                                                    Style="{StaticResource LinkButton}" Click="BtnExtractCover_Click" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <Border Grid.Row="1" Style="{StaticResource FrostPanel}" CornerRadius="14" Padding="10,8" Margin="0,8,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <ctrl:DonutChart x:Name="PkgDonut" Width="76" Height="76" VerticalAlignment="Center" />
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,8,0">
+                                    <TextBlock x:Name="PkgChartHeadline" Text="压缩包构成" FontSize="10.5"
+                                               FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}"
+                                               Margin="0,0,0,3" />
+                                    <ItemsControl x:Name="PkgLegend">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" Margin="0,1,10,0">
+                                                    <Ellipse Width="6" Height="6" Fill="{Binding Fill}" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding Label}" FontSize="10"
+                                                               Foreground="{StaticResource TextSecondary}"
+                                                               Margin="5,0,4,0" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding ValueText}" FontSize="10"
+                                                               FontWeight="SemiBold" Foreground="{Binding ValueBrush, TargetNullValue={StaticResource TextPrimary}}"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock x:Name="PkgChartNote" FontSize="9.5" Foreground="#46585A"
+                                               Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <Button x:Name="BtnExtract" Grid.Column="2" Style="{StaticResource PrimaryButton}"
+                                        Width="176" Height="46" VerticalAlignment="Center" Click="BtnExtract_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                                   VerticalAlignment="Center" Margin="0,1,7,0" />
+                                        <TextBlock Text="解压到文件夹" VerticalAlignment="Center" FontSize="12.5" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- ═══════ 状态栏 ═══════ -->
+            <Grid Grid.Row="2" Margin="18,0">
+                <Border Height="1" VerticalAlignment="Top">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#001B2729" Offset="0" />
+                            <GradientStop Color="#331B2729" Offset="0.5" />
+                            <GradientStop Color="#001B2729" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="StatusDot" Width="6" Height="6" Fill="#2A3A3C" Margin="0,0,7,0" />
+                    <TextBlock x:Name="StatusText" Text="就绪" FontSize="10.5"
+                               Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" MaxWidth="400" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock Text="V2.2.1" FontSize="10" Foreground="#3D4B4E" />
+                    <TextBlock Text="·" FontSize="10" Foreground="#3D4B4E" />
+                    <TextBlock Text="Cyan" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Cyan}" />
+                    <TextBlock Text="X" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Crimson}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- ═══════ 拖放层 ═══════ -->
+            <Border x:Name="DropOverlay" Grid.RowSpan="3" Visibility="Collapsed" IsHitTestVisible="False"
+                    Background="#E6070C0D" BorderBrush="{StaticResource Cyan}" BorderThickness="1.5">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <Border Width="58" Height="58" CornerRadius="18" Background="#2A1216"
+                            BorderBrush="#7A2E38" BorderThickness="1" HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="23"
+                                   Foreground="{StaticResource Crimson}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="释放以添加到 Hidden View" FontSize="14" FontWeight="SemiBold"
+                               Foreground="#DCEAE8" Margin="0,13,0,0" HorizontalAlignment="Center" />
+                    <TextBlock Text="压缩包 → 打开　·　文件夹 → 整包加入　·　其他文件 → 内容"
+                               FontSize="10.5" Foreground="#5E7074" Margin="0,6,0,0" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <!-- ═══════ 双区拖放层：拖入可作封面的图片时启用。
+                 上半区（窗口顶端 → 封面步骤底部）= 设为封面，下半区 = 写入压缩内容。
+                 分界线高度在 code-behind 里按封面区实际位置动态设置 ═══════ -->
+            <Border x:Name="DropOverlaySplit" Grid.RowSpan="3" Visibility="Collapsed" IsHitTestVisible="False">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition x:Name="DropZoneCoverRow" Height="220" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border x:Name="DropZoneCover" Grid.Row="0" Background="#F20C1A1C"
+                            BorderBrush="{StaticResource Cyan}" BorderThickness="1.5,1.5,1.5,0">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Border Width="46" Height="46" CornerRadius="14" Background="#12332F"
+                                    BorderBrush="#2E6E63" BorderThickness="1" HorizontalAlignment="Center">
+                                <TextBlock Text="&#xE91B;" FontFamily="Segoe MDL2 Assets" FontSize="19"
+                                           Foreground="{StaticResource Cyan}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="松手 · 设为封面" FontSize="13.5" FontWeight="SemiBold"
+                                       Foreground="#DCEAE8" Margin="0,9,0,0" HorizontalAlignment="Center" />
+                            <TextBlock Text="图片转 PNG · 视频原样保留（MP4/MOV）"
+                                       FontSize="10" Foreground="#5E7074" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="DropZoneContent" Grid.Row="1" Background="#F2070C0D"
+                            BorderBrush="{StaticResource Crimson}" BorderThickness="1.5,0,1.5,1.5">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Border Width="46" Height="46" CornerRadius="14" Background="#2A1216"
+                                    BorderBrush="#7A2E38" BorderThickness="1" HorizontalAlignment="Center">
+                                <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="19"
+                                           Foreground="{StaticResource Crimson}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="松手 · 写入压缩内容" FontSize="13.5" FontWeight="SemiBold"
+                                       Foreground="#DCEAE8" Margin="0,9,0,0" HorizontalAlignment="Center" />
+                            <TextBlock Text="图片 / 文件 / 文件夹全部进压缩包，不做封面"
+                                       FontSize="10" Foreground="#5E7074" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

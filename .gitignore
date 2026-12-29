@@ -1,0 +1,14 @@
+# 构建产物
+bin/
+obj/
+publish/
+publish-omnibox/
+*.user
+*.suo
+.vs/
+
+# 本地临时
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
