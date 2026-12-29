@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+
+    <AssemblyName>HiddenView</AssemblyName>
+    <RootNamespace>ImgZip</RootNamespace>
+
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Product>Hidden View</Product>
+    <AssemblyTitle>Hidden View</AssemblyTitle>
+    <Description>图片伪装压缩包 · 支持 ZIP / 7Z / RAR、AES 密码与压缩等级</Description>
+    <Version>2.2.2</Version>
+    <FileVersion>2.2.2.0</FileVersion>
+    <AssemblyVersion>2.2.2.0</AssemblyVersion>
+    <InformationalVersion>2.2.2·CyanX</InformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+</Project>
